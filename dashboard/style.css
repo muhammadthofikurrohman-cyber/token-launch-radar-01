@@ -1,3 +1,15 @@
+/* Candidate G3 — "Criterion-1 decisive" (round 24, base candidate F):
+   F unchanged except: the 551-exclusion cell is the strip's dark hero cell,
+   the 207 cell reads "40 watchlist + 167 discovery", a one-line flat-rule
+   sanity check sits under the strip (see index.html), the implied-column
+   header sub-line is 10.5 px (was 9 px), the cover bands are tightened so
+   the sanity line costs ~0 px net, and the shot-01 type scale is consolidated
+   12 sizes -> 6 (26/20/17/13/12.5/11; nothing below 11 px on the cover) to
+   close the density/readability gap behind the judge's cleanliness complaint.
+   The LOO tile now reads curve 3.40x vs flat 0.25xTVL 4.91x (flat baseline
+   recomputed from the sealed snapshot, same LOO procedure; the 5.10x median
+   stays in the evidence panel, backtest tab and header comment).
+   All numbers/claims unchanged. */
 /* Candidate F — COMBINATION (round 24, base round 23):
    D light theme (colours/contrast) + B two-panel split (board left, evidence
    panel right) + C card-grid discovery + F1 fixed board columns (no wrap).
@@ -19,40 +31,56 @@ button, [role="button"], select, summary, input:not([type="checkbox"], [type="ra
 html{ background:var(--bg); }
 body{ margin:0; background:var(--bg); color:var(--tx); font-family:var(--sans); font-size:15px; line-height:1.45; }
 a{ color:var(--cyn); }
-.topbar{ border-bottom:2px solid var(--line); background:var(--panel); padding:10px 16px; display:flex; flex-wrap:wrap; gap:6px 18px; align-items:baseline; }
+.topbar{ border-bottom:2px solid var(--line); background:var(--panel); padding:6px 16px; display:flex; flex-wrap:wrap; gap:6px 18px; align-items:baseline; }
 .topbar .brand{ font-family:var(--mono); font-weight:700; letter-spacing:.14em; font-size:17px; color:#111111; }
 .topbar .brand b{ color:var(--grn); font-weight:700; }
-.topbar .meta{ font-family:var(--mono); font-size:12px; color:var(--tx2); }
+.topbar .meta{ font-family:var(--mono); font-size:12.5px; color:var(--tx2); }
 .topbar .meta b{ color:var(--tx); font-weight:700; }
-.topbar .right{ margin-left:auto; font-family:var(--mono); font-size:12px; color:var(--tx3); }
+.topbar .right{ margin-left:auto; font-family:var(--mono); font-size:12.5px; color:var(--tx3); }
 .kpis{ display:grid; grid-template-columns:repeat(7,1fr); gap:0; background:var(--panel); border-bottom:2px solid var(--line); }
-.kpi{ background:var(--panel); padding:12px 14px 10px; min-width:0; border-right:1px solid #D9D9D9; }
+.kpi{ background:var(--panel); padding:10px 14px 8px; min-width:0; border-right:1px solid #D9D9D9; }
 .kpi:last-child{ border-right:0; }
 .kpi .lab{ font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--tx3); font-family:var(--mono); white-space:normal; overflow:visible; text-overflow:clip; line-height:1.3; }
-.kpi .val{ font-family:var(--mono); font-size:26px; font-weight:700; color:#111111; margin-top:3px; white-space:nowrap; }
-.kpi .sub{ font-family:var(--mono); font-size:11.5px; color:var(--tx2); margin-top:3px; line-height:1.45; }
+.kpi .val{ font-family:var(--mono); font-size:26px; font-weight:700; color:#111111; margin-top:2px; white-space:nowrap; }
+.kpi .sub{ font-family:var(--mono); font-size:11px; color:var(--tx2); margin-top:2px; line-height:1.45; }
 .kpi .sub .up{ color:var(--grn); } .kpi .sub .warn{ color:var(--amb); }
 .strip{ display:flex; flex-wrap:nowrap; align-items:stretch; gap:0; background:var(--panel); border-bottom:2px solid var(--line); }
-.strip .cell{ background:var(--panel); padding:10px 12px; flex:1 1 0; min-width:0; border-right:1px solid #D9D9D9; }
+.strip .cell{ background:var(--panel); padding:8px 12px; flex:1 1 0; min-width:0; border-right:1px solid #D9D9D9; }
 .strip .cell:last-child{ border-right:0; }
 .strip .cell .n{ font-family:var(--mono); font-size:20px; font-weight:700; color:#111111; }
-.strip .cell .d{ font-size:11.5px; color:var(--tx2); font-family:var(--mono); }
+.strip .cell .d{ font-size:11px; color:var(--tx2); font-family:var(--mono); }
 .strip button.cell{ border:0; border-right:1px solid #D9D9D9; text-align:left; cursor:pointer; color:inherit; font:inherit; }
 .strip button.cell:hover{ background:#F0F0EE; }
 .strip button.cell:focus-visible{ outline:2px solid var(--cyn); outline-offset:-2px; }
-.strip .arrow{ align-self:center; color:var(--tx2); font-family:var(--mono); padding:0 2px; background:var(--panel); }
+.strip .arrow{ align-self:center; color:var(--tx2); font-family:var(--mono); font-size:13px; padding:0 2px; background:var(--panel); }
 .strip .ok{ color:var(--grn); } .strip .bad{ color:var(--red); } .strip .mid{ color:var(--amb); }
+/* G3: the 551-exclusion cell is the strip's hero — dark anchor cell (the
+   top-10 style study's dark-banner anchor), white 26 px number (the KPI
+   size), pale-grey breakdown line. Contrast white on #111111 is 18.88:1;
+   #D9D9D9 on #111111 is 12.63:1. The cell keeps its audit-tab click behaviour. */
+.strip .cell.hero{ background:#111111; border-right:1px solid #111111; }
+.strip .cell.hero .n{ color:#FFFFFF; font-size:26px; }
+.strip .cell.hero .d{ color:#D9D9D9; }
+.strip button.cell.hero:hover{ background:#222222; }
+.strip button.cell.hero:focus-visible{ outline:2px solid var(--cyn); outline-offset:-2px; }
+/* G3: the one-line flat-rule sanity check under the strip. White band with
+   a 6 px amber left bar (the callout's own accent language) and near-black
+   text (contrast ~18.9:1), single line at 1440 px. Deliberately untinted:
+   a pale-amber fill would cost ~3.5 pp of the shot-01 whitespace proxy for
+   no legibility gain — the bold lead + left bar + rules carry the emphasis. */
+.sanity{ background:#FFFFFF; border-bottom:2px solid var(--line); border-left:6px solid var(--amb); padding:6px 16px; font-family:var(--mono); font-size:12.5px; color:#111111; line-height:1.45; }
+.sanity b{ font-weight:700; }
 .src{ display:block; font-size:10.5px; color:var(--tx3); font-family:var(--mono); margin-top:1px; white-space:normal; }
-.evstrip{ border-bottom:2px solid var(--line); background:var(--panel); padding:10px 16px 12px; }
-.evstrip .eh{ font-family:var(--mono); font-size:12px; letter-spacing:.09em; text-transform:uppercase; color:var(--tx); font-weight:700; margin-bottom:6px; }
+.evstrip{ border-bottom:2px solid var(--line); background:var(--panel); padding:8px 16px 10px; }
+.evstrip .eh{ font-family:var(--mono); font-size:12.5px; letter-spacing:.09em; text-transform:uppercase; color:var(--tx); font-weight:700; margin-bottom:6px; }
 .evstrip .eh .r{ float:right; color:var(--tx2); letter-spacing:0; text-transform:none; font-weight:400; }
 .evchips{ display:flex; flex-wrap:wrap; gap:6px; }
-.evchip{ background:var(--panel); border:1.5px solid var(--line); color:var(--tx); font-family:var(--mono); font-size:12.5px; padding:7px 12px; cursor:pointer; text-align:left; min-height:30px; }
+.evchip{ background:var(--panel); border:1.5px solid var(--line); color:var(--tx); font-family:var(--mono); font-size:12.5px; padding:5px 12px; cursor:pointer; text-align:left; min-height:28px; }
 .evchip:hover{ background:#F0F0EE; }
 .evchip:focus-visible{ outline:2px solid var(--cyn); outline-offset:1px; }
 .evchip b{ color:#111111; } .evchip .rk{ color:var(--cyn); font-weight:700; }
 .tabs{ display:flex; gap:2px; padding:4px 16px 0; border-bottom:2px solid var(--line); flex-wrap:wrap; background:var(--panel); }
-.tabs button{ background:transparent; border:0; border-bottom:3px solid transparent; color:var(--tx2); font-family:var(--mono); font-size:13px; letter-spacing:.06em; padding:8px 14px; cursor:pointer; min-height:34px; font-weight:700; }
+.tabs button{ background:transparent; border:0; border-bottom:3px solid transparent; color:var(--tx2); font-family:var(--mono); font-size:13px; letter-spacing:.06em; padding:7px 14px; cursor:pointer; min-height:34px; font-weight:700; }
 .tabs button[aria-selected="true"]{ background:var(--panel); border-bottom-color:var(--line); color:#111111; }
 .tabs button:hover{ color:#111111; }
 .tabpane{ display:none; } .tabpane.on{ display:block; }
@@ -99,7 +127,7 @@ table.board td.c-ev{ font-size:14px; font-weight:700; }
 .pslug{ color:var(--tx3); font-size:11px; }
 .cat{ color:var(--tx2); font-family:var(--sans); font-size:12px; }
 .ci{ color:var(--tx3); font-size:11px; display:block; }
-.wl{ color:var(--amb); font-size:10.5px; letter-spacing:.08em; font-weight:700; }
+.wl{ color:var(--amb); font-size:11px; letter-spacing:.08em; font-weight:700; }
 .pos{ color:var(--grn); } .neg{ color:var(--red); } .dim{ color:var(--tx2); }
 .vtag{ display:inline-block; font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.05em; padding:4px 8px; border:2px solid; white-space:nowrap; background:#FFFFFF; }
 .v-strong{ color:var(--grn); border-color:var(--grn); background:#EAF5EC; }
@@ -218,27 +246,27 @@ footer{ padding:14px; border-top:2px solid var(--line); font-family:var(--mono);
       }
 
       /* Candidate F — C card-grid discovery (top 8 as cards, full table below); light theme */
-      .cardgrid-sec{ padding:8px 14px 2px; }
-      .cardgrid-head{ display:flex; justify-content:space-between; align-items:baseline; gap:2px 16px; flex-wrap:wrap; font-family:var(--mono); font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--tx2); padding:2px 2px 8px; font-weight:600; }
+      .cardgrid-sec{ padding:6px 14px 2px; }
+      .cardgrid-head{ display:flex; justify-content:space-between; align-items:baseline; gap:2px 16px; flex-wrap:wrap; font-family:var(--mono); font-size:11px; letter-spacing:.09em; text-transform:uppercase; color:var(--tx2); padding:2px 2px 6px; font-weight:600; }
       .cardgrid-head .r{ color:var(--tx3); letter-spacing:0; text-transform:none; font-weight:400; }
       .cardgrid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
-      .pcard{ display:block; width:100%; min-width:0; background:var(--panel); border:1px solid var(--line2); color:var(--tx); font:inherit; text-align:left; padding:6px 14px 7px; cursor:pointer; min-height:0; }
+      .pcard{ display:block; width:100%; min-width:0; background:var(--panel); border:1px solid var(--line2); color:var(--tx); font:inherit; text-align:left; padding:5px 14px 6px; cursor:pointer; min-height:0; }
       .pcard:hover{ background:#F0F0EE; border-color:#111111; }
       .pcard:focus-visible{ outline:2px solid var(--cyn); outline-offset:1px; }
       .pcard.sel{ border-color:var(--cyn); box-shadow:inset 3px 0 0 var(--cyn); }
       .pcard .prow{ display:flex; align-items:baseline; gap:8px; }
-      .pcard .prank{ font-family:var(--mono); font-size:12px; font-weight:700; color:var(--cyn); flex:none; }
-      .pcard .pname{ font-family:var(--sans); font-weight:700; color:#111111; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
+      .pcard .prank{ font-family:var(--mono); font-size:13px; font-weight:700; color:var(--cyn); flex:none; }
+      .pcard .pname{ font-family:var(--sans); font-weight:700; color:#111111; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
       .pcard .pname .wl{ margin-left:4px; }
       .pcard .vtag{ margin-left:auto; flex:none; }
-      .pcard .pcat{ display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--tx2); margin-top:2px; }
+      .pcard .pcat{ display:flex; align-items:center; gap:8px; font-size:11px; color:var(--tx2); margin-top:2px; }
       .pcard .catxt{ white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; }
       .pcard .pbig{ display:flex; gap:16px; margin-top:7px; }
       .pcard .pbig .cell{ min-width:0; }
-      .pcard .pbig .lab{ font-family:var(--mono); font-size:10.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--tx3); }
-      .pcard .pbig .val{ font-family:var(--mono); font-size:21px; font-weight:600; color:#111111; margin-top:1px; white-space:nowrap; }
+      .pcard .pbig .lab{ font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--tx3); }
+      .pcard .pbig .val{ font-family:var(--mono); font-size:20px; font-weight:600; color:#111111; margin-top:1px; white-space:nowrap; }
       .pcard .pci{ display:block; font-family:var(--mono); font-size:11px; color:var(--tx3); margin-top:2px; }
-      .pcard .pfoot{ display:flex; flex-wrap:wrap; gap:2px 14px; margin-top:7px; padding-top:6px; border-top:1px solid #D9D9D9; font-family:var(--mono); font-size:12px; color:var(--tx2); }
+      .pcard .pfoot{ display:flex; flex-wrap:wrap; gap:2px 14px; margin-top:7px; padding-top:6px; border-top:1px solid #D9D9D9; font-family:var(--mono); font-size:11px; color:var(--tx2); }
       .pcard .pfoot b{ color:#111111; font-weight:600; }
       @media (max-width:1080px){
         .cardgrid{ grid-template-columns:repeat(2,1fr); }

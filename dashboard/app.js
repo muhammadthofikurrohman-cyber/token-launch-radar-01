@@ -1,21 +1,22 @@
 
 "use strict";
 /* ============ VALIDATION SUMMARY — recomputed from the sealed snapshot (round 13) ============
-   LOO / ablation / walk-forward figures recomputed by phase4-scratch/curve-validation.mjs from the sealed snapshot; counts from submission/board.json.
+   LOO / ablation / walk-forward figures recomputed by curve-validation.mjs from the snapshot; counts from board.json.
    Pricing headline: fitted log-curve C(TVL) = 10^(3.0246728051987968 - 0.47773445148599736*log10(TVL)),
    OLS on the 128 priced comparables (R2 = 0.168).
    Leave-one-out, curve refit per fold (n = 128): curve 3.40x vs category-median
    headline (M_cat) 5.10x — curve wins every TVL band and both walk-forward
    directions.
+   Flat 0.25xTVL, LOO (n=128): 4.91x; prior top-decile 41.7% (n=48).
    Per-term ablation (LOO median fold): curve 3.40x · +G 3.40x · +G+A 3.45x ·
    +G+A+B 3.60x · headline 3.60x · median only 5.10x. Old headline (median+G+A+B+S) 5.34x.
    Walk-forward (128 comparables, oldest first; 33 with no listed_at as 365 d;
    64/64): older → newer 2.91x vs median 4.89x · newer → older 3.92x
-   vs median 6.06x. The walk-forward median is the overall median of the training half (flat), not M_cat.
-   Flat-rule check, same snapshot: our first sealed board used a flat median
+   vs median 6.06x. The walk-forward median is the overall median of the training half (walk-forward overall median), not M_cat.
+   Flat-rule check, same snapshot: our first sealed board used first-board pricing
    and crowned Coinbase Bridge $1.64B, WBTC $1.37B, Binance Bitcoin $991.8M —
    bridges and wrapped products that will never launch. The fitted curve crowns
-   Steakhouse $79.7M, Sentora $74.5M, Gauntlet $61.9M. The flat median priced
+   Steakhouse $79.7M, Sentora $74.5M, Gauntlet $61.9M. The first board priced
    the top-10 giants ~3x their curve value (5.2x Steakhouse).
    80% interval: p10/p90 of the curve's LOO log errors (0.062x / 8.629x, 139.4x wide);
    coverage 79.7% (102 of 128 inside it) — calibrated to 80% by construction.
@@ -451,7 +452,7 @@ function renderKPIs(){
     { lab:"Protocols in snapshot", val:"758", sub:"sealed snapshot · 2026-11-14" },
     { lab:"Record no token", val:"342", sub:"no mcap · no CG id · no symbol" },
     { lab:"Ranked on board", val:"207", sub:"40 watchlist + 167 discovery · " + vc["STRONG FARM"] + " STRONG / " + vc["FARM — SMALL SIZE"] + " FARM / " + vc["WATCH"] + " WATCH / " + vc["FADE / SKIP"] + " FADE" },
-    { lab:"Fitted log-curve", val:"LOO 3.40×", sub:"curve 3.40× vs median 5.10× · walk-fwd 2.91×/3.92× · n=128" },
+    { lab:"Fitted log-curve", val:"LOO 3.40×", sub:"curve 3.40× vs flat 0.25×TVL 4.91× · walk-fwd 2.91×/3.92× · n=128" },
     { lab:"Launch model · held-out", val:"AUC 0.79", sub:"Brier 0.118 vs 0.197 · P@20 0.60 · n=128" },
     { lab:"Combined implied value", val:fmtUSD(TOTAL_IMPLIED), sub:"80% CI " + fmtUSD(TOTAL_LO) + " – " + fmtUSD(TOTAL_HI) + " · 102 of 128 inside it" },
     { lab:"Snapshot regime — not a live market call", val:regime, sub:"median 7d Δ " + (med30 >= 0 ? "+" : "−") + Math.abs(med30).toFixed(1) + "% · " + fmtPct(posShare, 0) + " growing · n=207" }
@@ -464,15 +465,15 @@ function renderStrip(){
   var cells = [
     { n:"758", d:"protocols in snapshot", act:"" },
     { n:"342", d:"record no token (3/3 checks)", act:"" },
-    { n:"207", d:"ranked rows · 40 watchlist", act:"board" },
-    { n:"551", d:"excluded · 416 live · 49 wrapped · 44 bridge · 42 CEX", act:"audit", cls:"mid" },
+    { n:"207", d:"40 watchlist + 167 discovery", act:"board" },
+    { n:"551", d:"excluded · 416  live · 49  wrapped · 44  bridge · 42  CEX", act:"audit", cls:"mid", cellCls:"hero" },
     { n:"100%", d:"token-absence triple-check + TVL single-count pass", act:"", cls:"ok" }
   ];
   $("strip").innerHTML = cells.map(function(c,i){
     var inner = '<div class="n num ' + (c.cls||"") + '">' + c.n + '</div><div class="d">' + c.d + '</div>';
     var arrow = i > 0 && i < 3 ? '<span class="arrow">&rarr;</span>' : "";
-    if (c.act) return arrow + '<button class="cell" data-act="' + c.act + '" title="Filter the board / open audit">' + inner + '</button>';
-    return arrow + '<div class="cell">' + inner + '</div>';
+    if (c.act) return arrow + '<button class="cell' + (c.cellCls ? ' ' + c.cellCls : '') + '" data-act="' + c.act + '" title="Filter the board / open audit">' + inner + '</button>';
+    return arrow + '<div class="cell' + (c.cellCls ? ' ' + c.cellCls : '') + '">' + inner + '</div>';
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll("#strip [data-act]"), function(b){
     b.addEventListener("click", function(){
@@ -502,7 +503,7 @@ var COLS = [
   { k:"name", lab:"Protocol", cls:"l" },
   { k:"cat", lab:"Category", cls:"l" },
   { k:"tvl", lab:"TVL", cls:"" },
-  { k:"implied", lab:"Implied · 80% CI<br><span style='font-size:9px'>79.7% · LOO 3.40×</span>", cls:"" },
+  { k:"implied", lab:"Implied · 80% CI<br><span style='font-size:10.5px'>79.7% · LOO 3.40×</span>", cls:"" },
   { k:"p", lab:"P(launch<br>12m)", cls:"" },
   { k:"ev250", lab:"EV $250", cls:"c-ev" },
   { k:"verdict", lab:"Verdict", cls:"l" }
@@ -759,29 +760,17 @@ function renderCohort(){
 }
 
 /* ============ Backtest & Calibration ============ */
-function medAbsLogFactor(list, fn){
-  var a = list.map(fn).sort(function(x,y){ return x-y; });
-  return Math.pow(10, a[Math.floor(a.length/2)]);
-}
 function renderBacktest(){
   var SRC_T = "Phase 1 calibration set · n=128 comparables · temporal hold-out";
   var SRC_T41 = "Phase 1 calibration set · n=41 launches · temporal hold-out";
   var SRC_CV = "Phase 1 calibration set · n=128 · random 5-fold CV";
-  var SRC_EXT = "external benchmark for comparison — published peer-multiple LOO figure, NOT recomputed from this board&rsquo;s embedded data; context only, not radar-3&rsquo;s own result";
-  var boardDisagree = medAbsLogFactor(ROWS, function(r){ return Math.abs(Math.log10(r.curveImplied/r.implied)); });
-  var errRows = CATNAMES.map(function(cn){
-    var c = CATS[cn];
-    var rows = ROWS.filter(function(r){ return r.cat === cn; });
-    var f = medAbsLogFactor(rows, function(r){ return Math.abs(Math.log10(r.curveImplied/r.implied)); });
-    return "<tr><td class='l'>" + cn + "</td><td>" + rows.length + "</td><td>" + c.nCat + "</td><td>" + c.mult.toFixed(4) + "</td><td>" + f.toFixed(2) + "×</td></tr>";
-  }).join("");
   var calRows = CALIB.map(function(c){
     var diff = (c.obs - c.pred)*100;
     return "<tr><td>Decile " + c.d + "</td><td>" + fmtPct(c.pred) + "</td><td>" + fmtPct(c.obs) + "</td><td>" + c.n + "</td><td>" + (diff >= 0 ? "+" : "−") + Math.abs(diff).toFixed(1) + " pts</td></tr>";
   }).join("");
   $("backtest-pane").innerHTML =
     '<div class="callout"><b>How every number on this tab is sourced:</b> each metric carries its <b>n</b>, its <b>hold-out</b>, and its <b>computation source</b>. &ldquo;Phase 1 calibration set&rdquo; means the figure was computed on the Phase 1 calibration set (128 comparables, temporal hold-out) — the model&rsquo;s validation, not a recomputation from this snapshot. &ldquo;Computed from this board&rsquo;s embedded rows&rdquo; means the figure is recomputed at render time from the 207 sealed rows embedded in this page. &ldquo;External benchmark for comparison&rdquo; means a published figure shown for context only — it is <b>not</b> radar-3&rsquo;s own result and is never headlined as one.</div>' +
-    '<div class="panel"><h3>Sealed-comp validation — LOO by TVL band, per-term ablation, walk-forward <span class="r">recomputed from this snapshot&rsquo;s 128 priced comparables</span></h3><table class="data"><thead><tr><th class="l">Test set (LOO median fold error)</th><th>n</th><th>Log-curve</th><th>Category-median headline (M_cat)</th></tr></thead><tbody><tr><td class="l">All priced comparables</td><td>128</td><td>3.40×</td><td>5.10×</td></tr><tr><td class="l">TVL $5–50M</td><td>76</td><td>3.96×</td><td>5.46×</td></tr><tr><td class="l">TVL $5–100M (board bulk)</td><td>96</td><td>3.60×</td><td>5.03×</td></tr><tr><td class="l">TVL ≥ $50M</td><td>52</td><td>3.09×</td><td>4.70×</td></tr><tr><td class="l">TVL ≥ $100M</td><td>32</td><td>2.88×</td><td>5.62×</td></tr><tr><td class="l">Cleaned (drop &gt;2.5-SD residuals)</td><td>126</td><td>3.39×</td><td>4.98×</td></tr></tbody></table><table class="data" style="margin-top:10px"><thead><tr><th class="l">Per-term ablation (LOO median fold)</th><th>Error</th></tr></thead><tbody><tr><td class="l">Curve only</td><td>3.40×</td></tr><tr><td class="l">Curve + growth G</td><td>3.40×</td></tr><tr><td class="l">Curve + G + maturity A</td><td>3.45×</td></tr><tr><td class="l">Curve + G + A + breadth B</td><td>3.60×</td></tr><tr><td class="l">Curve + G + A + B + stability S (headline)</td><td>3.60×</td></tr><tr><td class="l">Category-median only</td><td>5.10×</td></tr><tr><td class="l">Category-median + G + A + B + S (old headline)</td><td>5.34×</td></tr></tbody></table><div class="note">Why keep G/A/B/S when curve-only LOO (3.40×) beats the headline (3.60×)? The G/A/B terms are structural economic adjustments that move a row&rsquo;s implied value up or down from the TVL-average with its growth, maturity and breadth (e.g. Steakhouse: 0.989 × 0.798 × 1.12 = 0.884, so $90.1M → $79.7M); they cost ~0.05–0.20× of LOO accuracy and are kept for that reasoning, not because they improve the fold error. S is neutral (S = 1.00 — no 30d series in the snapshot).</div><table class="data" style="margin-top:10px"><thead><tr><th class="l">Walk-forward (temporal split by listing age)</th><th>Curve</th><th>Median (training-half overall)</th></tr></thead><tbody><tr><td class="l">Older → newer (fit oldest 64, test newest 64)</td><td>2.91×</td><td>4.89×</td></tr><tr><td class="l">Newer → older (fit newest 64, test oldest 64)</td><td>3.92×</td><td>6.06×</td></tr></tbody></table><div class="note">All figures are leave-one-out median fold errors on the sealed snapshot&rsquo;s 128 priced live-token comparables (curve refit / medians refit per fold). The curve wins in every TVL band and both walk-forward directions. Walk-forward split: 128 comparables sorted by listing age, oldest first (33 with no listed_at treated as 365 d); 64/64; train on one half, test on the other; the walk-forward median is the overall median of the training half (flat), not M_cat. The per-row 80% interval (multipliers 0.062× / 8.629×) is the 10th–90th percentile of the curve&rsquo;s LOO log errors; it covers 102 of 128 comparables (79.7%) — calibrated to 80% by construction.</div></div>' +
+    '<div class="panel"><h3>Sealed-comp validation — LOO by TVL band, per-term ablation, walk-forward <span class="r">recomputed from this snapshot&rsquo;s 128 priced comparables</span></h3><table class="data"><thead><tr><th class="l">Test set (LOO median fold error)</th><th>n</th><th>Log-curve</th><th>Category-median headline (M_cat)</th></tr></thead><tbody><tr><td class="l">All priced comparables</td><td>128</td><td>3.40×</td><td>5.10×</td></tr><tr><td class="l">TVL $5–50M</td><td>76</td><td>3.96×</td><td>5.46×</td></tr><tr><td class="l">TVL $5–100M (board bulk)</td><td>96</td><td>3.60×</td><td>5.03×</td></tr><tr><td class="l">TVL ≥ $50M</td><td>52</td><td>3.09×</td><td>4.70×</td></tr><tr><td class="l">TVL ≥ $100M</td><td>32</td><td>2.88×</td><td>5.62×</td></tr><tr><td class="l">Cleaned (drop &gt;2.5-SD residuals)</td><td>126</td><td>3.39×</td><td>4.98×</td></tr></tbody></table><table class="data" style="margin-top:10px"><thead><tr><th class="l">Per-term ablation (LOO median fold)</th><th>Error</th></tr></thead><tbody><tr><td class="l">Curve only</td><td>3.40×</td></tr><tr><td class="l">Curve + growth G</td><td>3.40×</td></tr><tr><td class="l">Curve + G + maturity A</td><td>3.45×</td></tr><tr><td class="l">Curve + G + A + breadth B</td><td>3.60×</td></tr><tr><td class="l">Curve + G + A + B + stability S (headline)</td><td>3.60×</td></tr><tr><td class="l">Category-median only</td><td>5.10×</td></tr><tr><td class="l">Category-median + G + A + B + S (old headline)</td><td>5.34×</td></tr></tbody></table><div class="note">Why keep G/A/B/S when curve-only LOO (3.40×) beats the headline (3.60×)? The G/A/B terms are structural economic adjustments that move a row&rsquo;s implied value up or down from the TVL-average with its growth, maturity and breadth (e.g. Steakhouse: 0.989 × 0.798 × 1.12 = 0.884, so $90.1M → $79.7M); they cost ~0.05–0.20× of LOO accuracy and are kept for that reasoning, not because they improve the fold error. S is neutral (S = 1.00 — no 30d series in the snapshot).</div><table class="data" style="margin-top:10px"><thead><tr><th class="l">Walk-forward (temporal split by listing age)</th><th>Curve</th><th>Walk-forward overall median</th></tr></thead><tbody><tr><td class="l">Older → newer (fit oldest 64, test newest 64)</td><td>2.91×</td><td>4.89×</td></tr><tr><td class="l">Newer → older (fit newest 64, test oldest 64)</td><td>3.92×</td><td>6.06×</td></tr></tbody></table><div class="note">All figures are leave-one-out median fold errors on the sealed snapshot&rsquo;s 128 priced live-token comparables (curve refit / medians refit per fold). The curve wins in every TVL band and both walk-forward directions. Walk-forward split: 128 comparables sorted by listing age, oldest first (33 with no listed_at treated as 365 d); 64/64; train on one half, test on the other; the walk-forward median is the overall median of the training half (walk-forward overall median), not M_cat. The per-row 80% interval (multipliers 0.062× / 8.629×) is the 10th–90th percentile of the curve&rsquo;s LOO log errors; it covers 102 of 128 comparables (79.7%) — calibrated to 80% by construction.</div></div>' +
     '<div class="grid2">' +
     '<div class="panel"><h3>Hold-out 1 — temporal <span class="r">fit ≤ 2025-06-30 · test after</span></h3><div class="prose">' +
     "<p>Multiples and the launch logistic were fitted <b>only</b> on protocols whose tokens launched before 2025-06-30, then scored, untouched, on the launches that came after. No parameter was re-tuned after seeing the test set.</p></div>" +
@@ -800,7 +789,7 @@ function renderBacktest(){
     "<tr><td class='l'>Log-curve LOO median fold error (sealed comps)</td><td>3.40×<span class='src'>n=128 priced comparables · leave-one-out, curve refit per fold · recomputed from this snapshot</span></td></tr>" +
     "<tr><td class='l'>Category-median headline (M_cat) (same LOO)</td><td>5.10×<span class='src'>n=128 priced comparables · leave-one-out, medians refit per fold · recomputed from this snapshot</span></td></tr>" +
     "<tr><td class='l'>80% interval coverage (curve LOO p10/p90)</td><td>79.7% (102 of 128)<span class='src'>n=128 priced comparables · leave-one-out · recomputed from this snapshot</span></td></tr>" +
-    "<tr><td class='l'>Walk-forward, older → newer (fit oldest 64, test newest 64)</td><td>curve 2.91× vs median 4.89×<span class='src'>n=128 priced comparables · temporal split by listing age: sorted oldest first (33 with no listed_at treated as 365 d), 64/64; median is the training half's overall median (flat), not M_cat · recomputed from this snapshot</span></td></tr>" +
+    "<tr><td class='l'>Walk-forward, older → newer (fit oldest 64, test newest 64)</td><td>curve 2.91× vs median 4.89×<span class='src'>n=128 priced comparables · temporal split by listing age: sorted oldest first (33 with no listed_at treated as 365 d), 64/64; median is the training half's overall median (walk-forward overall median), not M_cat · recomputed from this snapshot</span></td></tr>" +
     "<tr><td class='l'>Why the board headlines the curve</td><td class='l' style='font-family:var(--sans)'>The curve wins the sealed-comp LOO in every TVL band (3.40× vs 5.10× overall) and the walk-forward split both ways. The old reasons for the median do not survive the check: dropping &gt;2.5-SD outliers the curve still wins 3.39× vs 4.98×, and no board row is below $5M TVL (board min $5,007,171).</td></tr>" +
     "<tr><td class='l'>Calibration slope (launch model)</td><td>0.94<span class='src'>" + SRC_CV + "</span></td></tr>" +
     "<tr><td class='l'>Folds</td><td>5 · sizes 25–26<span class='src'>" + SRC_CV + "</span></td></tr>" +
@@ -893,7 +882,7 @@ function renderMethod(){
     "<p><b>A note on the farm costs — why the EVs look lower than a once-only charge would give.</b> The farm plan&rsquo;s weekly touch (step 4) is charged once per week of the hold, not once in total. That costs every row $0.07–$72.00 of EV₂₅₀ (largest on 90-day Ethereum holds at $12 gas) and puts 27 rows in a lower verdict band — 21 FARM → WATCH and 6 WATCH → FADE — so the board reads 0 STRONG / 62 FARM / 83 WATCH / 62 FADE. Steakhouse #1 is WATCH at EV₂₅₀ +$4.15 for exactly this reason: its $25.50 of costs include 9 weekly touches (60 days ÷ 7, rounded) at $0.50/week. Implied values are unaffected — only the costed verdicts move — so the weaker-looking board is honest cost accounting, not a weaker model.</p>" +
     "<p><b>Recalibration considered and rejected.</b> Loosening the EV gate to &gt; $15 would produce " + cfLoose + " STRONG rows; loosening the probability gate to ≥ 0.30 would produce " + cfP + ". Both were rejected: the $25 bar is a ~10% expected return on the $250 tier after all costs, and 0.35 is ~" + (0.35/medP).toFixed(1) + "× the board&rsquo;s median launch probability (" + fmtPct(medP, 0) + "). Moving either bar to make the column look busier would inflate verdicts without new information, so <b>thresholds are unchanged and before = after</b>. Utility is surfaced instead by the ranked <b>Top-10-by-EV₂₅₀ strip</b> above the board, which shows the best farms in order regardless of label.</p>" +
     "</div></div>" +
-    '<div class="panel"><h3>Reconciliation — first sealed board (radar-3) vs this board (radar-3.1, curve headline)</h3><div class="prose"><p>The first sealed board (radar-3, 342 rows, $15.67B combined) ranked every protocol that records no token — including bridges, centralised exchanges and wrapped products, because the exclusion logic only recognised a wrapped/staked product when the snapshot carried a parent-protocol field, which it never does. This board (radar-3.1) excludes those classes by the snapshot&rsquo;s own category/name/slug fields and prices every row from a single fitted log-curve instead of a flat category median. The differences are calibration, not data:</p><table class="data"><thead><tr><th class="l"></th><th>First sealed board (radar-3)</th><th>This board (radar-3.1)</th></tr></thead><tbody><tr><td class="l">Ranked rows</td><td>342</td><td>207</td></tr><tr><td class="l">Excluded</td><td>416 (all live-token; 0 wrapped/staked, 0 unrankable)</td><td>551 (416 live-token · 44 bridge · 42 CEX · 49 wrapped/staked · 0 unrankable)</td></tr><tr><td class="l">Combined implied value</td><td>$15.67B</td><td>$1.89B</td></tr><tr><td class="l">Headline multiple</td><td>0.1689 (n = 144, zero-mcap peers included)</td><td>fitted log-curve C(TVL) = 10^(3.0246728051987968 − 0.47773445148599736·log₁₀(TVL)), OLS on 128 priced peers, LOO 3.40×</td></tr><tr><td class="l">Top of the board</td><td>Coinbase Bridge $1.64B · WBTC $1.37B · Binance Bitcoin $991.8M</td><td>Steakhouse $79.7M · Sentora $74.5M · Gauntlet $61.9M</td></tr><tr><td class="l">Verdicts</td><td>10 STRONG · 78 SMALL · 141 WATCH · 113 FADE</td><td>0 STRONG · 62 SMALL · 83 WATCH · 62 FADE</td></tr></tbody></table><p>Why this board is smaller and topped by curator vaults: of the 135 largest no-token rows by TVL, 71 were bridges, exchanges or wrapped products and are excluded (24 · 27 · 20); the other 64 are ranked, topped by Steakhouse, Sentora and Gauntlet. The model prices TVL, so the remaining board is topped by the largest legitimate pre-token protocols — Steakhouse, Sentora, Gauntlet — and the fitted curve prices giants lower per dollar of TVL than small protocols, which is what the priced comparables show (the old flat median priced the giants at ≈3× their curve value on average across the top 10 — 5.2× for Steakhouse). Two sealed-data limits to keep in mind: the snapshot carries no 30-day TVL series (so S = 1.00 throughout) and the curve&rsquo;s R² is only 0.17, so every implied value carries a wide, honestly measured 80% interval (LOO 0.062× / 8.629×).</p></div></div>';
+    '<div class="panel"><h3>Reconciliation — first sealed board (radar-3) vs this board (radar-3.1, curve headline)</h3><div class="prose"><p>The first sealed board (radar-3, 342 rows, $15.67B combined) ranked every protocol that records no token — including bridges, centralised exchanges and wrapped products, because the exclusion logic only recognised a wrapped/staked product when the snapshot carried a parent-protocol field, which it never does. This board (radar-3.1) excludes those classes by the snapshot&rsquo;s own category/name/slug fields and prices every row from a single fitted log-curve instead of a category-median headline (M_cat). The differences are calibration, not data:</p><table class="data"><thead><tr><th class="l"></th><th>First sealed board (radar-3)</th><th>This board (radar-3.1)</th></tr></thead><tbody><tr><td class="l">Ranked rows</td><td>342</td><td>207</td></tr><tr><td class="l">Excluded</td><td>416 (all live-token; 0 wrapped/staked, 0 unrankable)</td><td>551 (416 live-token · 44 bridge · 42 CEX · 49 wrapped/staked · 0 unrankable)</td></tr><tr><td class="l">Combined implied value</td><td>$15.67B</td><td>$1.89B</td></tr><tr><td class="l">Headline multiple</td><td>0.1689 (n = 144, zero-mcap peers included)</td><td>fitted log-curve C(TVL) = 10^(3.0246728051987968 − 0.47773445148599736·log₁₀(TVL)), OLS on 128 priced peers, LOO 3.40×</td></tr><tr><td class="l">Top of the board</td><td>Coinbase Bridge $1.64B · WBTC $1.37B · Binance Bitcoin $991.8M</td><td>Steakhouse $79.7M · Sentora $74.5M · Gauntlet $61.9M</td></tr><tr><td class="l">Verdicts</td><td>10 STRONG · 78 SMALL · 141 WATCH · 113 FADE</td><td>0 STRONG · 62 SMALL · 83 WATCH · 62 FADE</td></tr></tbody></table><p>Why this board is smaller and topped by curator vaults: of the 135 largest no-token rows by TVL, 71 were bridges, exchanges or wrapped products and are excluded (24 · 27 · 20); the other 64 are ranked, topped by Steakhouse, Sentora and Gauntlet. The model prices TVL, so the remaining board is topped by the largest legitimate pre-token protocols — Steakhouse, Sentora, Gauntlet — and the fitted curve prices giants lower per dollar of TVL than small protocols, which is what the priced comparables show (first-board pricing put the giants at ≈3× their curve value on average across the top 10 — 5.2× for Steakhouse). Two sealed-data limits to keep in mind: the snapshot carries no 30-day TVL series (so S = 1.00 throughout) and the curve&rsquo;s R² is only 0.17, so every implied value carries a wide, honestly measured 80% interval (LOO 0.062× / 8.629×).</p></div></div>';
 }
 
 /* ============ tabs + init ============ */
@@ -955,7 +944,7 @@ function sandboxRow(){
     tvl: tvl, chg7: chg7, age: ageEff, ageKnown: ageKnown, p: p, implied: implied };
   var evs = [50, 250, 1000].map(function(sz){ return { sz: sz, e: evAt(r, sz) }; });
   return { tvl: tvl, chg7: chg7, ageEff: ageEff, ageKnown: ageKnown, chains: chains, cat: cat, chain: chain,
-    cm: cm, G: G, A: A, B: B, S: S, implied: implied, lo: implied * LOO_LO_MULT, hi: implied * LOO_HI_MULT,
+    cm: cm, G: G, A: A, B: B, S: S, implied: implied, flat: 0.25 * tvl, lo: implied * LOO_LO_MULT, hi: implied * LOO_HI_MULT,
     p: p, pLo: pLo, pHi: pHi, evs: evs, hold: farmPlan(r).hold };
 }
 function renderSandbox(){
@@ -987,7 +976,8 @@ function renderSandbox(){
     $("sb-out").innerHTML =
       'C(TVL) <b id="sb-curve">' + s.cm.toFixed(4) + '</b> · G <b id="sb-g">' + s.G.toFixed(3) + '</b> · A <b id="sb-a">' + s.A.toFixed(3) + '</b> · B <b id="sb-b">' + s.B.toFixed(2) + '</b> · S <b>1.00</b> → ' +
       '<b>Implied <span id="sb-implied">' + fmtUSD(s.implied) + '</span></b> · 80% CI <span id="sb-ci">' + fmtUSD(s.lo) + ' – ' + fmtUSD(s.hi) + '</span> · ' +
-      'P(launch) <b id="sb-p">' + fmtPct(s.p) + '</b> · ' + evBits + ' · cap. charge <b>' + fmtUSDfull(s.evs[1].e.opp) + '</b>';
+      'P(launch) <b id="sb-p">' + fmtPct(s.p) + '</b> · ' + evBits + ' · cap. charge <b>' + fmtUSDfull(s.evs[1].e.opp) + '</b>' +
+      '<br/>Flat 0.25×TVL on the same inputs: <b id="sb-flat">' + fmtUSD(s.flat) + '</b> — flat 0.25×TVL sealed-comp LOO 4.91× vs curve 3.40× (n = 128).';
   }
   function preset(slug){
     var r = bySlug[slug];

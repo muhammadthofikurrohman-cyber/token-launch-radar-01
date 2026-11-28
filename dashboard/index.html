@@ -19,6 +19,7 @@
 
     <div class="kpis" id="kpis"></div>
     <div class="strip" id="strip"></div>
+    <div class="sanity"><b>Sanity check:</b> a flat 0.25&times;TVL rule crowns WBTC ($1.98B), Binance staked ETH ($1.86B) and Coinbase Bridge ($1.81B) &mdash; all three excluded here (49 wrapped &middot; 44 bridge &middot; 42 CEX).</div>
     <div class="evstrip" id="top-ev"></div>
 
     <nav class="tabs" role="tablist" aria-label="Radar views">
@@ -38,7 +39,7 @@
         <div class="panel" id="sandbox-panel" style="grid-column:1/-1"></div>
         <div class="panel">
           <h3>Launch board &mdash; pre-token protocols ranked by implied launch value <span class="r" id="board-count"></span></h3>
-          <div class="callout" id="watchlist-note"><b>Watchlist — ranked by implied value, not by EV:</b> the snapshot itself names these 40 protocols and all 40 are ranked here (40/40). The 71 large no-token protocols not ranked are bridges (24), centralised exchanges (27) or wrapped/staked products (20) — 24/27/20 of the 71 among the top-135 — excluded as such; 24 more large no-token protocols outside the watchlist are ranked as discovery rows. The largest rows are WATCH — correctly: their EV₂₅₀ sits below the $5 FARM bar once the weekly touch is costed per week. The farms that do clear the bar are ranked in the Top-10-by-EV strip above (MetalX +$30, Katana +$29, Manifest +$24 …). Upshift&rsquo;s −$96 EV is $12/action Ethereum gas × weekly touches, not a pricing miss. A flat TVL rule would crown Coinbase Bridge ($1.64B) and WBTC ($1.37B); the fitted curve screens both out.</div>
+          <div class="callout" id="watchlist-note"><b>Watchlist — ranked by implied value, not by EV:</b> the snapshot itself names these 40 protocols and all 40 are ranked here (40/40). The 71 large no-token protocols not ranked are bridges (24), centralised exchanges (27) or wrapped/staked products (20) — 24/27/20 of the 71 among the top-135 — excluded as such; 24 more large no-token protocols outside the watchlist are ranked as discovery rows. The largest rows are WATCH — correctly: their EV₂₅₀ sits below the $5 FARM bar once the weekly touch is costed per week. The farms that do clear the bar are ranked in the Top-10-by-EV strip above (MetalX +$30, Katana +$29, Manifest +$24 …). Upshift&rsquo;s −$96 EV is $12/action Ethereum gas × weekly touches, not a pricing miss. A flat 0.25&times;TVL rule would crown WBTC ($1.98B) and Coinbase Bridge ($1.81B); the fitted curve screens both out.</div>
           <div class="toolbar">
             <input type="search" id="q" placeholder="Search protocol/slug" aria-label="Search protocols" />
             <select id="f-cat" aria-label="Filter by category"><option value="">All categories</option></select>
@@ -73,10 +74,10 @@
             <div class="ev-block">
               <h4>1 · A flat rule crowns the wrong board</h4>
               <div class="ev-compare">
-                <div><span class="ev-k bad">Flat median crowns</span><span class="ev-v">Coinbase Bridge <b>$1.64B</b></span><span class="ev-v">WBTC <b>$1.37B</b></span><span class="ev-v">Binance Bitcoin <b>$991.8M</b></span></div>
+                <div><span class="ev-k bad">First board crowns</span><span class="ev-v">Coinbase Bridge <b>$1.64B</b></span><span class="ev-v">WBTC <b>$1.37B</b></span><span class="ev-v">Binance Bitcoin <b>$991.8M</b></span></div>
                 <div><span class="ev-k ok">Fitted curve crowns</span><span class="ev-v">Steakhouse <b>$79.7M</b></span><span class="ev-v">Sentora <b>$74.5M</b></span><span class="ev-v">Gauntlet <b>$61.9M</b></span></div>
               </div>
-              <p>Bridges and wrapped products that will never launch. The flat median priced the top-10 giants <b>~3×</b> their curve value (<b>5.2×</b> Steakhouse).</p>
+              <p>Bridges and wrapped products that will never launch. The first board priced the top-10 giants <b>~3×</b> their curve value (<b>5.2×</b> Steakhouse).</p>
             </div>
             <div class="ev-block">
               <h4>2 · EV ≠ size — the best farms sit deep in the board</h4>
@@ -84,7 +85,7 @@
             </div>
             <div class="ev-block">
               <h4>3 · The fitted curve, tested held-out</h4>
-              <p class="ev-line">LOO <b>3.40×</b> vs flat median <b>5.10×</b> · walk-forward <b>2.91× / 3.92×</b> · AUC <b>0.79</b> · Brier <b>0.118</b> vs 0.197</p>
+              <p class="ev-line">LOO <b>3.40×</b> vs category-median headline (M_cat) <b>5.10×</b> · flat 0.25×TVL <b>4.91×</b> · walk-forward <b>2.91× / 3.92×</b> · AUC <b>0.79</b> · Brier <b>0.118</b> vs 0.197</p>
               <p>The curve wins every TVL band and both walk-forward directions (n = 128 priced comparables).</p>
             </div>
           </div>

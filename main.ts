@@ -24,12 +24,14 @@
  *           R^2 = 0.17 on the sealed snapshot). The curve is the headline:
  *           it is the single best out-of-sample predictor of a token's
  *           market cap from its TVL (leave-one-out median fold error 3.40x,
- *           vs 5.10x for the flat category-median headline it replaces).
+ *           vs 5.10x for the category-median headline (M_cat) it replaces).
  *           The old category median M_cat is DROPPED from pricing entirely:
- *           it was used only at n >= 10 (Lending 15, Dexs 11) and the
- *           overall median 0.2138 covered the other 165 of 207 rows; the
- *           field tested category offsets and rejected them (they did not
- *           beat the single curve out of sample). There is no cap: the 3x
+ *           it was used only at n >= 10 (Lending 15, Dexs 11); the other
+ *           165 of 207 rows sit in thinner categories. The first sealed
+ *           run fell back to the 0.25 constant on 204 of its 342 rows;
+ *           0 rows used the 0.2138 overall median. The field tested
+ *           category offsets and rejected them (they did not beat the
+ *           single curve out of sample). There is no cap: the 3x
  *           curve cap of radar-3.1 is gone because the headline IS the curve.
  *   The per-row 80% interval is the 10th-90th percentile of the curve's
  *   own leave-one-out log prediction errors on the 128 priced comparables
